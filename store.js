@@ -51,7 +51,7 @@ const PRODUCTS = [
   // ---- Support ----
   { id: "donate", cat: "support", name: "Support the Server", price: null, icon: "\u{1F49B}", custom: true,
     desc: "Pick any amount. Supporters get a thank-you in Discord." },
-  { id: "hosting-day", cat: "support", name: "Cover a Hosting Day", price: 0.30, icon: "\u{1F5A5}\uFE0F", maxQty: 30,
+  { id: "hosting-day", cat: "support", name: "Cover a Hosting Day", price: 0.50, icon: "\u{1F5A5}\uFE0F", maxQty: 30,
     desc: "Helps cover one day of hosting. Thank you!" },
   { id: "hosting-month", cat: "support", name: "Cover a Month", price: 15.00, icon: "\u{1F4C5}", maxQty: 12,
     desc: "Covers a full month of hosting ($15). Thank you!" },
