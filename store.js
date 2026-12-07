@@ -3,7 +3,7 @@
    ===================================================================== */
 
 const CONFIG = {
-  serverIp: "play.cheesesmp.store", // shown in the header; also used for the live player count
+  serverIp: "cheesesmp.net",        // shown in the header; also used for the live player count
   discordUrl: "",                   // e.g. "https://discord.gg/yourcode"
   currency: "USD",
   // Where the Checkout button sends people once payments are set up
@@ -51,8 +51,12 @@ const PRODUCTS = [
   // ---- Support ----
   { id: "donate", cat: "support", name: "Support the Server", price: null, icon: "\u{1F49B}", custom: true,
     desc: "Pick any amount. Supporters get a thank-you in Discord." },
-  { id: "hosting-day", cat: "support", name: "Cover a Hosting Day", price: 2.00, icon: "\u{1F5A5}️", maxQty: 30,
-    desc: "Roughly what one day of hosting costs us. Thank you!" },
+  { id: "hosting-day", cat: "support", name: "Cover a Hosting Day", price: 0.30, icon: "\u{1F5A5}\uFE0F", maxQty: 30,
+    desc: "Helps cover one day of hosting. Thank you!" },
+  { id: "hosting-month", cat: "support", name: "Cover a Month", price: 15.00, icon: "\u{1F4C5}", maxQty: 12,
+    desc: "Covers a full month of hosting ($15). Thank you!" },
+  { id: "hosting-year", cat: "support", name: "Cover a Year", price: 180.00, icon: "\u{1F3C6}", maxQty: 5,
+    desc: "Covers a whole year of hosting ($180). You're a legend!" },
 ];
 
 /* =====================================================================

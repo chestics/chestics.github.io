@@ -62,6 +62,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
   padding: 8px 16px; font-family: var(--pixel); font-size: 13px;
 }
 .ip-pill:hover { border-color: var(--cheese); }
+.ip-label { color: var(--muted); margin-right: -4px; }
 .ip-count { color: var(--muted); font-family: "Inter", sans-serif; font-size: 12px; }
 .status-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--muted); }
 .status-dot.online { background: var(--green); box-shadow: 0 0 8px var(--green); }
