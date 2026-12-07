@@ -126,7 +126,11 @@ button { font: inherit; color: inherit; cursor: pointer; }
   background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
   padding: 20px; transition: transform .15s, border-color .15s;
 }
-.card:hover { transform: translateY(-3px); border-color: color-mix(in srgb, var(--tier, var(--cheese)) 60%, var(--line)); }
+.card:hover { transform: translateY(-3px); }
+.card:not(.featured):hover {
+  border-color: var(--tier, var(--cheese));
+  box-shadow: 0 0 0 1px var(--tier, var(--cheese)), 0 10px 28px color-mix(in srgb, var(--tier, var(--cheese)) 22%, transparent);
+}
 .card-badge {
   position: absolute; top: -10px; right: 14px; padding: 3px 10px; border-radius: 999px;
   background: var(--cheese); color: #2a1e00; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em;

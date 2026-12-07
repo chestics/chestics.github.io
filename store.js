@@ -20,10 +20,10 @@ const CATEGORIES = [
 
 // tier = card accent colour. maxQty 1 = can only buy once per basket.
 const PRODUCTS = [
-  // ---- Ranks ----  (iconType: wedge | wheel | crown | shield)
+  // ---- Ranks ----  (iconType: wedge | cube | crown | shield)
   { id: "basic", cat: "ranks", name: "CheeseSMP Basic", price: 4.99, tier: "#f6c232", iconType: "wedge", maxQty: 1,
     perks: ["[Basic] chat prefix", "Yellow name colour", "/hat command", "Basic Discord role"] },
-  { id: "pro", cat: "ranks", name: "CheeseSMP Pro", price: 9.99, tier: "#4fc3f7", iconType: "wheel", maxQty: 1, badge: "Popular",
+  { id: "pro", cat: "ranks", name: "CheeseSMP Pro", price: 9.99, tier: "#4fc3f7", iconType: "cube", maxQty: 1, badge: "Popular",
     perks: ["Everything in Basic", "[Pro] chat prefix", "Coloured chat messages", "/nick command", "1 particle trail"] },
   { id: "ultra", cat: "ranks", name: "CheeseSMP Ultra", price: 19.99, tier: "#c792ff", iconType: "crown", maxQty: 1, badge: "Best value",
     perks: ["Everything in Pro", "Animated [Ultra] prefix", "Custom join message", "All particle trails", "Cosmetic pet", "Reserved slot when full"] },
@@ -93,15 +93,35 @@ function rankIcon(type, c) {
     wedge: `<path d="M2 24 L30 24 L30 12 L8 6 Z" fill="${c}"/>
       <path d="M2 24 L30 24 L30 27 L2 27 Z" fill="${c}" opacity=".65"/>
       <circle cx="12" cy="17" r="2.5" ${hole}/><circle cx="22" cy="19" r="2" ${hole}/><circle cx="24" cy="14" r="1.4" ${hole}/>`,
-    wheel: `<circle cx="16" cy="16" r="13" fill="${c}"/>
-      <circle cx="16" cy="16" r="11.5" fill="none" stroke="#000" stroke-opacity=".18" stroke-width="3"/>
-      <path d="M16 16 L29 16 A13 13 0 0 0 25.2 6.8 Z" fill="var(--card)"/>
-      <circle cx="10" cy="12" r="2.2" ${hole}/><circle cx="12" cy="21" r="1.6" ${hole}/><circle cx="20" cy="22" r="2" ${hole}/>`,
-    crown: `<path d="M9 11 L9 3 L13 7 L16 2 L19 7 L23 3 L23 11 Z" fill="#ffd54a"/>
-      <rect x="9" y="11" width="14" height="2" fill="#d99a12"/>
-      <path d="M2 28 L30 28 L30 19 L8 14 Z" fill="${c}"/>
-      <path d="M2 28 L30 28 L30 30 L2 30 Z" fill="${c}" opacity=".65"/>
-      <circle cx="13" cy="22" r="2" ${hole}/><circle cx="23" cy="23" r="1.6" ${hole}/>`,
+    // Pro: an isometric "blue cheese" block with veins and a sparkle
+    cube: `<path d="M16 3 L29 10 L16 17 L3 10 Z" fill="#b9ecff"/>
+      <path d="M3 10 L16 17 L16 30 L3 23 Z" fill="${c}"/>
+      <path d="M16 17 L29 10 L29 23 L16 30 Z" fill="#2a8fc4"/>
+      <path d="M16 3 L29 10 L16 17 L3 10 Z" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width=".8"/>
+      <ellipse cx="11" cy="9.5" rx="2.4" ry="1.2" fill="#2a8fc4" opacity=".55"/>
+      <ellipse cx="19" cy="11" rx="1.6" ry=".8" fill="#2a8fc4" opacity=".55"/>
+      <path d="M5 14 Q8 16 7 19 T10 23" fill="none" stroke="#1d5f86" stroke-width="1.1" opacity=".7"/>
+      <path d="M12 17.5 Q11 21 13.5 24" fill="none" stroke="#1d5f86" stroke-width="1" opacity=".6"/>
+      <circle cx="21" cy="19" r="1.8" fill="#0f3d57" opacity=".45"/>
+      <circle cx="25" cy="22" r="1.2" fill="#0f3d57" opacity=".45"/>
+      <circle cx="24" cy="15.5" r="1" fill="#0f3d57" opacity=".45"/>
+      <path d="M27 1 L28 3.6 L30.6 4.6 L28 5.6 L27 8.2 L26 5.6 L23.4 4.6 L26 3.6 Z" fill="#fff"/>`,
+    // Ultra: a jewelled crown with gold trim and sparkles
+    crown: `<path d="M4 24 L4 9 L10.5 15 L16 4.5 L21.5 15 L28 9 L28 24 Z" fill="${c}"/>
+      <path d="M16 4.5 L21.5 15 L28 9 L28 24 L16 24 Z" fill="#000" opacity=".14"/>
+      <path d="M4 9 L10.5 15 L16 4.5" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width=".9"/>
+      <rect x="3" y="23" width="26" height="5" rx="1" fill="#ffd54a"/>
+      <rect x="3" y="26" width="26" height="2" rx="1" fill="#d99a12"/>
+      <circle cx="4" cy="9" r="1.9" fill="#ffd54a"/>
+      <circle cx="16" cy="4.5" r="2.1" fill="#ffd54a"/>
+      <circle cx="28" cy="9" r="1.9" fill="#ffd54a"/>
+      <path d="M16 15 L18.6 18.5 L16 22 L13.4 18.5 Z" fill="#ff4d8d"/>
+      <path d="M16 15 L18.6 18.5 L16 18.5 Z" fill="#fff" opacity=".45"/>
+      <circle cx="9" cy="20" r="1.6" fill="#4fc3f7"/>
+      <circle cx="23" cy="20" r="1.6" fill="#5ccb6a"/>
+      <circle cx="9.5" cy="25.5" r=".9" fill="#b07c0c"/><circle cx="16" cy="25.5" r=".9" fill="#b07c0c"/><circle cx="22.5" cy="25.5" r=".9" fill="#b07c0c"/>
+      <path d="M28.5 13 L29.2 14.8 L31 15.5 L29.2 16.2 L28.5 18 L27.8 16.2 L26 15.5 L27.8 14.8 Z" fill="#fff"/>
+      <path d="M3 1.5 L3.6 3 L5.1 3.6 L3.6 4.2 L3 5.7 L2.4 4.2 L.9 3.6 L2.4 3 Z" fill="#fff" opacity=".85"/>`,
     shield: `<path d="M16 2 L28 6.5 V15 C28 22.5 22.5 27.5 16 30 C9.5 27.5 4 22.5 4 15 V6.5 Z" fill="${c}"/>
       <path d="M16 4.5 L25.5 8 V15 C25.5 21 21 25.2 16 27.3 Z" fill="#fff" opacity=".12"/>
       <text x="16" y="20" text-anchor="middle" font-family="Silkscreen, monospace" font-size="10" font-weight="700" fill="#2a1200">OG</text>`,
