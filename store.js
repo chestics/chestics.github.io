@@ -20,12 +20,12 @@ const CATEGORIES = [
 
 // tier = card accent colour. maxQty 1 = can only buy once per basket.
 const PRODUCTS = [
-  // ---- Ranks ----  (iconType: wedge | cube | crown | shield)
-  { id: "basic", cat: "ranks", name: "CheeseSMP Basic", price: 4.99, tier: "#f6c232", iconType: "wedge", maxQty: 1,
+  // ---- Ranks ----  (iconType: circle | roundStar | pointyStar | shield)
+  { id: "basic", cat: "ranks", name: "CheeseSMP Basic", price: 4.99, tier: "#f6c232", iconType: "circle", maxQty: 1,
     perks: ["[Basic] chat prefix", "Yellow name colour", "/hat command", "Basic Discord role"] },
-  { id: "pro", cat: "ranks", name: "CheeseSMP Pro", price: 9.99, tier: "#4fc3f7", iconType: "cube", maxQty: 1, badge: "Popular",
+  { id: "pro", cat: "ranks", name: "CheeseSMP Pro", price: 9.99, tier: "#4fc3f7", iconType: "roundStar", maxQty: 1, badge: "Popular",
     perks: ["Everything in Basic", "[Pro] chat prefix", "Coloured chat messages", "/nick command", "1 particle trail"] },
-  { id: "ultra", cat: "ranks", name: "CheeseSMP Ultra", price: 19.99, tier: "#c792ff", iconType: "crown", maxQty: 1, badge: "Best value",
+  { id: "ultra", cat: "ranks", name: "CheeseSMP Ultra", price: 19.99, tier: "#c792ff", iconType: "pointyStar", maxQty: 1, badge: "Best value",
     perks: ["Everything in Pro", "Animated [Ultra] prefix", "Custom join message", "All particle trails", "Cosmetic pet", "Reserved slot when full"] },
   // featured: full-width animated card. stackable: can be bought alongside a regular rank.
   { id: "og", cat: "ranks", name: "OG", price: 2.99, tier: "#ff7a45", iconType: "shield", maxQty: 1,
@@ -93,40 +93,27 @@ function rankIcon(type, c) {
     wedge: `<path d="M2 24 L30 24 L30 12 L8 6 Z" fill="${c}"/>
       <path d="M2 24 L30 24 L30 27 L2 27 Z" fill="${c}" opacity=".65"/>
       <circle cx="12" cy="17" r="2.5" ${hole}/><circle cx="22" cy="19" r="2" ${hole}/><circle cx="24" cy="14" r="1.4" ${hole}/>`,
-    // Pro: an isometric "blue cheese" block with veins and a sparkle
-    cube: `<path d="M16 3 L29 10 L16 17 L3 10 Z" fill="#b9ecff"/>
-      <path d="M3 10 L16 17 L16 30 L3 23 Z" fill="${c}"/>
-      <path d="M16 17 L29 10 L29 23 L16 30 Z" fill="#2a8fc4"/>
-      <path d="M16 3 L29 10 L16 17 L3 10 Z" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width=".8"/>
-      <ellipse cx="11" cy="9.5" rx="2.4" ry="1.2" fill="#2a8fc4" opacity=".55"/>
-      <ellipse cx="19" cy="11" rx="1.6" ry=".8" fill="#2a8fc4" opacity=".55"/>
-      <path d="M5 14 Q8 16 7 19 T10 23" fill="none" stroke="#1d5f86" stroke-width="1.1" opacity=".7"/>
-      <path d="M12 17.5 Q11 21 13.5 24" fill="none" stroke="#1d5f86" stroke-width="1" opacity=".6"/>
-      <circle cx="21" cy="19" r="1.8" fill="#0f3d57" opacity=".45"/>
-      <circle cx="25" cy="22" r="1.2" fill="#0f3d57" opacity=".45"/>
-      <circle cx="24" cy="15.5" r="1" fill="#0f3d57" opacity=".45"/>
-      <path d="M27 1 L28 3.6 L30.6 4.6 L28 5.6 L27 8.2 L26 5.6 L23.4 4.6 L26 3.6 Z" fill="#fff"/>`,
-    // Ultra: a jewelled crown with gold trim and sparkles
-    crown: `<path d="M4 24 L4 9 L10.5 15 L16 4.5 L21.5 15 L28 9 L28 24 Z" fill="${c}"/>
-      <path d="M16 4.5 L21.5 15 L28 9 L28 24 L16 24 Z" fill="#000" opacity=".14"/>
-      <path d="M4 9 L10.5 15 L16 4.5" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width=".9"/>
-      <rect x="3" y="23" width="26" height="5" rx="1" fill="#ffd54a"/>
-      <rect x="3" y="26" width="26" height="2" rx="1" fill="#d99a12"/>
-      <circle cx="4" cy="9" r="1.9" fill="#ffd54a"/>
-      <circle cx="16" cy="4.5" r="2.1" fill="#ffd54a"/>
-      <circle cx="28" cy="9" r="1.9" fill="#ffd54a"/>
-      <path d="M16 15 L18.6 18.5 L16 22 L13.4 18.5 Z" fill="#ff4d8d"/>
-      <path d="M16 15 L18.6 18.5 L16 18.5 Z" fill="#fff" opacity=".45"/>
-      <circle cx="9" cy="20" r="1.6" fill="#4fc3f7"/>
-      <circle cx="23" cy="20" r="1.6" fill="#5ccb6a"/>
-      <circle cx="9.5" cy="25.5" r=".9" fill="#b07c0c"/><circle cx="16" cy="25.5" r=".9" fill="#b07c0c"/><circle cx="22.5" cy="25.5" r=".9" fill="#b07c0c"/>
-      <path d="M28.5 13 L29.2 14.8 L31 15.5 L29.2 16.2 L28.5 18 L27.8 16.2 L26 15.5 L27.8 14.8 Z" fill="#fff"/>
-      <path d="M3 1.5 L3.6 3 L5.1 3.6 L3.6 4.2 L3 5.7 L2.4 4.2 L.9 3.6 L2.4 3 Z" fill="#fff" opacity=".85"/>`,
+    // Basic: a perfectly round cheese wheel
+    circle: `<circle cx="16" cy="16" r="14" fill="${c}"/>
+      <circle cx="16" cy="16" r="12.6" fill="none" stroke="#000" stroke-opacity=".15" stroke-width="2.8"/>
+      <path d="M7 10 A10.5 10.5 0 0 1 16 5" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="1.6" stroke-linecap="round"/>
+      <circle cx="11.5" cy="13" r="2.6" ${hole}/><circle cx="20" cy="11" r="1.7" ${hole}/>
+      <circle cx="19.5" cy="20" r="3" ${hole}/><circle cx="11" cy="21" r="1.4" ${hole}/>`,
+    // Pro: a chunky cheese star with rounded points
+    roundStar: `<path d="M16.00 4.80 L19.88 11.66 L27.60 13.23 L22.28 19.04 L23.17 26.87 L16.00 23.60 L8.83 26.87 L9.72 19.04 L4.40 13.23 L12.12 11.66 Z" fill="${c}" stroke="${c}" stroke-width="4.5" stroke-linejoin="round"/>
+      <circle cx="13" cy="15" r="2" ${hole}/><circle cx="19.5" cy="18.5" r="2.4" ${hole}/><circle cx="14.5" cy="21.5" r="1.2" ${hole}/>
+      <path d="M11 9.5 Q13 7.5 14.5 5.5" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="1.4" stroke-linecap="round"/>`,
+    // Ultra: a sharp cheese star with a soft glowing outline
+    pointyStar: `<defs><filter id="ultraGlow" x="-50%" y="-50%" width="200%" height="200%">
+        <feGaussianBlur stdDeviation="1.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+      <path d="M16.00 2.00 L19.29 12.47 L30.27 12.36 L21.33 18.73 L24.82 29.14 L16.00 22.60 L7.18 29.14 L10.67 18.73 L1.73 12.36 L12.71 12.47 Z" fill="none" stroke="${c}" stroke-width="1.6" stroke-linejoin="miter" stroke-miterlimit="12" filter="url(#ultraGlow)" opacity=".9"/>
+      <path d="M16.00 2.00 L19.29 12.47 L30.27 12.36 L21.33 18.73 L24.82 29.14 L16.00 22.60 L7.18 29.14 L10.67 18.73 L1.73 12.36 L12.71 12.47 Z" fill="${c}" stroke="#f3e6ff" stroke-width=".7" stroke-linejoin="miter" stroke-miterlimit="12"/>
+      <circle cx="14" cy="16.5" r="1.8" ${hole}/><circle cx="18.5" cy="19.5" r="1.4" ${hole}/><circle cx="16.5" cy="13" r=".9" ${hole}/>`,
     shield: `<path d="M16 2 L28 6.5 V15 C28 22.5 22.5 27.5 16 30 C9.5 27.5 4 22.5 4 15 V6.5 Z" fill="${c}"/>
       <path d="M16 4.5 L25.5 8 V15 C25.5 21 21 25.2 16 27.3 Z" fill="#fff" opacity=".12"/>
       <text x="16" y="20" text-anchor="middle" font-family="Silkscreen, monospace" font-size="10" font-weight="700" fill="#2a1200">OG</text>`,
   };
-  return `<svg viewBox="0 0 32 32" aria-hidden="true">${shapes[type] || shapes.wedge}</svg>`;
+  return `<svg viewBox="0 0 32 32" overflow="visible" aria-hidden="true">${shapes[type] || shapes.wedge}</svg>`;
 }
 
 /* ---------- Rendering ---------- */
