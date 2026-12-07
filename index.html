@@ -3,51 +3,144 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Chestics</title>
-  <meta name="description" content="Personal site of Chestics.">
-  <style>
-    :root {
-      --bg: #faf9f7; --fg: #1c1b1a; --muted: #6b6862; --accent: #2f6f5e; --line: #e4e1dc;
-    }
-    @media (prefers-color-scheme: dark) {
-      :root { --bg: #161615; --fg: #ecebe8; --muted: #9a978f; --accent: #7cc4ad; --line: #2c2b29; }
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0; background: var(--bg); color: var(--fg);
-      font: 17px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-    }
-    main { max-width: 640px; margin: 0 auto; padding: 15vh 24px 64px; }
-    h1 { font-size: 2.4rem; line-height: 1.1; margin: 0 0 8px; letter-spacing: -0.02em; }
-    .tagline { color: var(--muted); margin: 0 0 40px; font-size: 1.1rem; }
-    h2 { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin: 40px 0 12px; }
-    ul { list-style: none; padding: 0; margin: 0; }
-    li { padding: 12px 0; border-top: 1px solid var(--line); }
-    li:last-child { border-bottom: 1px solid var(--line); }
-    a { color: var(--accent); text-decoration: none; }
-    a:hover { text-decoration: underline; }
-    footer { margin-top: 64px; color: var(--muted); font-size: 0.85rem; }
-  </style>
+  <title>CheeseSMP Store</title>
+  <meta name="description" content="Support the CheeseSMP Minecraft server with ranks, cosmetics and more.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M2 24 L30 24 L30 12 L8 6 Z' fill='%23f6c232'/%3E%3Ccircle cx='12' cy='17' r='2.5' fill='%23d99a12'/%3E%3Ccircle cx='22' cy='19' r='2' fill='%23d99a12'/%3E%3Ccircle cx='24' cy='14' r='1.4' fill='%23d99a12'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <main>
-    <h1>Hi, I'm Chestics.</h1>
-    <p class="tagline">Welcome to my corner of the internet.</p>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="#">
+        <svg class="brand-logo" viewBox="0 0 32 32" aria-hidden="true">
+          <path d="M2 24 L30 24 L30 12 L8 6 Z" fill="#f6c232"/>
+          <path d="M2 24 L30 24 L30 27 L2 27 Z" fill="#d99a12"/>
+          <circle cx="12" cy="17" r="2.5" fill="#d99a12"/>
+          <circle cx="22" cy="19" r="2" fill="#d99a12"/>
+          <circle cx="24" cy="14" r="1.4" fill="#d99a12"/>
+        </svg>
+        <span>Cheese<span class="accent">SMP</span></span>
+      </a>
+      <button class="ip-pill" id="ipButton" type="button" title="Click to copy">
+        <span class="status-dot" id="statusDot"></span>
+        <span id="ipText">play.cheesesmp.store</span>
+        <span class="ip-count" id="playerCount"></span>
+      </button>
+      <button class="basket-btn" id="basketOpen" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="10" cy="20" r="1.4" fill="currentColor"/><circle cx="17" cy="20" r="1.4" fill="currentColor"/></svg>
+        <span>Basket</span>
+        <span class="basket-count" id="basketCount">0</span>
+      </button>
+    </div>
+  </header>
 
-    <h2>About</h2>
-    <p>This is my personal site. I'm just getting started, so check back soon for more.</p>
+  <section class="hero">
+    <div class="wrap hero-inner">
+      <div>
+        <p class="eyebrow">Official store</p>
+        <h1>Support <span class="accent">CheeseSMP</span></h1>
+        <p class="hero-sub">Every purchase keeps the server online and the cheese flowing. Grab a rank, show off some cosmetics, or just chip in.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#store">Browse the store</a>
+          <a class="btn btn-ghost" href="#faq">How it works</a>
+        </div>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <div class="block b1"></div><div class="block b2"></div><div class="block b3"></div>
+        <svg class="hero-wedge" viewBox="0 0 32 32">
+          <path d="M2 24 L30 24 L30 12 L8 6 Z" fill="#f6c232"/>
+          <path d="M2 24 L30 24 L30 27 L2 27 Z" fill="#d99a12"/>
+          <circle cx="12" cy="17" r="2.5" fill="#d99a12"/>
+          <circle cx="22" cy="19" r="2" fill="#d99a12"/>
+          <circle cx="24" cy="14" r="1.4" fill="#d99a12"/>
+        </svg>
+      </div>
+    </div>
+  </section>
 
-    <h2>Projects</h2>
-    <ul>
-      <li>Coming soon.</li>
-    </ul>
+  <main class="wrap store" id="store">
+    <aside class="sidebar">
+      <h2 class="side-title">Categories</h2>
+      <nav class="cats" id="categoryNav"></nav>
 
-    <h2>Elsewhere</h2>
-    <ul>
-      <li><a href="https://github.com/chestics">GitHub</a></li>
-    </ul>
+      <div class="side-card">
+        <h3>Need help?</h3>
+        <p>Questions about a purchase? Ask in our Discord and staff will sort it out.</p>
+        <a class="btn btn-ghost btn-block" id="discordLink" href="#" target="_blank" rel="noopener">Join Discord</a>
+      </div>
+    </aside>
 
-    <footer>Hosted free on GitHub Pages.</footer>
+    <section class="catalog">
+      <div class="catalog-head">
+        <h2 id="categoryTitle"></h2>
+        <p id="categoryBlurb"></p>
+      </div>
+      <div class="grid" id="productGrid"></div>
+    </section>
   </main>
+
+  <section class="wrap faq" id="faq">
+    <h2>How it works</h2>
+    <div class="faq-grid">
+      <details open>
+        <summary>How do I get my purchase?</summary>
+        <p>Enter your exact Minecraft username at checkout. Items are delivered automatically, usually within a few minutes. If you're online, you may need to rejoin.</p>
+      </details>
+      <details>
+        <summary>Do I need to be online?</summary>
+        <p>No. If you're offline, your purchase will be waiting for you the next time you join.</p>
+      </details>
+      <details>
+        <summary>Is anything pay-to-win?</summary>
+        <p>No. Everything in the store is cosmetic or a convenience that doesn't affect gameplay, in line with Minecraft's commercial usage guidelines.</p>
+      </details>
+      <details>
+        <summary>Can I get a refund?</summary>
+        <p>All purchases are final. If something went wrong with delivery, contact us on Discord and we'll fix it.</p>
+      </details>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="wrap footer-inner">
+      <p>&copy; <span id="year"></span> CheeseSMP. All rights reserved.</p>
+      <p class="muted">CheeseSMP is not affiliated with Mojang AB or Microsoft. Minecraft is a trademark of Mojang AB.</p>
+    </div>
+  </footer>
+
+  <!-- Basket drawer -->
+  <div class="overlay" id="overlay" hidden></div>
+  <aside class="drawer" id="drawer" aria-label="Basket" aria-hidden="true">
+    <div class="drawer-head">
+      <h2>Your basket</h2>
+      <button class="icon-btn" id="basketClose" type="button" aria-label="Close basket">&times;</button>
+    </div>
+    <div class="drawer-body" id="basketItems"></div>
+    <div class="drawer-foot">
+      <label class="field">
+        <span>Minecraft username</span>
+        <input id="username" type="text" maxlength="16" autocomplete="off" spellcheck="false" placeholder="e.g. CheeseLord">
+      </label>
+      <p class="field-error" id="usernameError" hidden>Usernames are 3&ndash;16 letters, numbers or underscores.</p>
+      <div class="total-row"><span>Total</span><strong id="basketTotal">$0.00</strong></div>
+      <button class="btn btn-primary btn-block" id="checkoutBtn" type="button">Checkout</button>
+    </div>
+  </aside>
+
+  <!-- Notice modal -->
+  <div class="modal" id="modal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <h2 id="modalTitle"></h2>
+      <p id="modalText"></p>
+      <button class="btn btn-primary btn-block" id="modalClose" type="button">Got it</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="store.js"></script>
 </body>
 </html>

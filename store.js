@@ -1,0 +1,260 @@
+/* =====================================================================
+   CheeseSMP Store — edit the settings and products below.
+   ===================================================================== */
+
+const CONFIG = {
+  serverIp: "play.cheesesmp.store", // shown in the header; also used for the live player count
+  discordUrl: "",                   // e.g. "https://discord.gg/yourcode"
+  currency: "USD",
+  // Where the Checkout button sends people once payments are set up
+  // (e.g. your Tebex store URL). Leave empty to show a "coming soon" notice.
+  checkoutUrl: "",
+};
+
+const CATEGORIES = [
+  { id: "ranks",     name: "Ranks",       icon: "\u{1F451}", blurb: "Permanent ranks with cosmetic perks. Higher ranks include everything from the ones below." },
+  { id: "cosmetics", name: "Cosmetics",   icon: "✨",    blurb: "Stand out in the lobby and the world. Purely visual, no gameplay advantage." },
+  { id: "keys",      name: "Crate Keys",  icon: "\u{1F5DD}️", blurb: "Open cosmetic crates at spawn for hats, trails, tags and more." },
+  { id: "support",   name: "Support",     icon: "\u{1F49B}", blurb: "Help cover hosting costs directly. Every bit keeps the server running." },
+];
+
+// tier = card accent colour. maxQty 1 = can only buy once per basket.
+const PRODUCTS = [
+  // ---- Ranks ----
+  { id: "cheddar", cat: "ranks", name: "Cheddar", price: 4.99, tier: "#f2a93b", maxQty: 1,
+    perks: ["[Cheddar] chat prefix", "Orange name colour", "/hat command", "Cheddar Discord role"] },
+  { id: "gouda", cat: "ranks", name: "Gouda", price: 9.99, tier: "#f6c232", maxQty: 1,
+    perks: ["Everything in Cheddar", "[Gouda] chat prefix", "Coloured chat messages", "/nick command", "1 particle trail"] },
+  { id: "brie", cat: "ranks", name: "Brie", price: 19.99, tier: "#efe6c8", maxQty: 1, badge: "Popular",
+    perks: ["Everything in Gouda", "[Brie] chat prefix", "Custom join message", "All particle trails", "Reserved slot when full"] },
+  { id: "parmesan", cat: "ranks", name: "Parmesan", price: 34.99, tier: "#c792ff", maxQty: 1, badge: "Best value",
+    perks: ["Everything in Brie", "Animated [Parmesan] prefix", "Cosmetic pet", "Monthly cosmetic crate key", "Name in the server credits"] },
+
+  // ---- Cosmetics ----
+  { id: "trail-pack", cat: "cosmetics", name: "Trail Pack", price: 2.99, icon: "\u{1F4AB}",
+    desc: "Unlock 6 particle trails: flames, hearts, notes, sparkles, smoke and cheese crumbs." },
+  { id: "pet-mouse", cat: "cosmetics", name: "Pet Mouse", price: 3.99, icon: "\u{1F42D}",
+    desc: "A tiny cosmetic mouse that follows you around. Very cute, very hungry." },
+  { id: "chat-tag", cat: "cosmetics", name: "Custom Chat Tag", price: 4.49, icon: "\u{1F3F7}️",
+    desc: "Your own tag next to your name, up to 10 characters. Staff approve it first." },
+  { id: "hat-pack", cat: "cosmetics", name: "Hat Pack", price: 2.49, icon: "\u{1F3A9}",
+    desc: "5 decorative hats, including the legendary Cheese Wheel Crown." },
+
+  // ---- Crate keys ----
+  { id: "key-1", cat: "keys", name: "1 Crate Key", price: 1.49, icon: "\u{1F5DD}️", maxQty: 20,
+    desc: "One cosmetic crate key." },
+  { id: "key-5", cat: "keys", name: "5 Crate Keys", price: 5.99, icon: "\u{1F5DD}️", maxQty: 20, badge: "Save 20%",
+    desc: "Five cosmetic crate keys." },
+  { id: "key-12", cat: "keys", name: "12 Crate Keys", price: 12.99, icon: "\u{1F5DD}️", maxQty: 20,
+    desc: "Twelve cosmetic crate keys plus a bonus exclusive hat." },
+
+  // ---- Support ----
+  { id: "donate", cat: "support", name: "Support the Server", price: null, icon: "\u{1F49B}", custom: true,
+    desc: "Pick any amount. Supporters get a thank-you in Discord." },
+  { id: "hosting-day", cat: "support", name: "Cover a Hosting Day", price: 2.00, icon: "\u{1F5A5}️", maxQty: 30,
+    desc: "Roughly what one day of hosting costs us. Thank you!" },
+];
+
+/* =====================================================================
+   Store logic — you shouldn't need to edit below this line.
+   ===================================================================== */
+
+const $ = (sel) => document.querySelector(sel);
+const money = (n) => new Intl.NumberFormat("en-US", { style: "currency", currency: CONFIG.currency }).format(n);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const byId = (id) => PRODUCTS.find((p) => p.id === id);
+
+const BASKET_KEY = "cheesesmp-basket";
+let basket = loadBasket();
+let activeCat = CATEGORIES[0].id;
+
+function loadBasket() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(BASKET_KEY)) || [];
+    return raw.filter((l) => byId(l.id) && l.qty > 0 && l.price > 0);
+  } catch { return []; }
+}
+function saveBasket() { localStorage.setItem(BASKET_KEY, JSON.stringify(basket)); }
+
+function wedge(color) {
+  return `<svg viewBox="0 0 32 32" aria-hidden="true">
+    <path d="M2 24 L30 24 L30 12 L8 6 Z" fill="${color}"/>
+    <path d="M2 24 L30 24 L30 27 L2 27 Z" fill="${color}" opacity=".65"/>
+    <circle cx="12" cy="17" r="2.5" fill="#000" opacity=".18"/>
+    <circle cx="22" cy="19" r="2" fill="#000" opacity=".18"/>
+    <circle cx="24" cy="14" r="1.4" fill="#000" opacity=".18"/></svg>`;
+}
+
+/* ---------- Rendering ---------- */
+function renderCategories() {
+  $("#categoryNav").innerHTML = CATEGORIES.map((c) => `
+    <button class="cat ${c.id === activeCat ? "active" : ""}" data-cat="${c.id}" type="button">
+      <span class="cat-icon">${c.icon}</span>${esc(c.name)}
+    </button>`).join("");
+}
+
+function renderProducts() {
+  const cat = CATEGORIES.find((c) => c.id === activeCat);
+  $("#categoryTitle").textContent = cat.name;
+  $("#categoryBlurb").textContent = cat.blurb;
+
+  $("#productGrid").innerHTML = PRODUCTS.filter((p) => p.cat === activeCat).map((p) => {
+    const style = p.tier ? `style="--tier:${p.tier}"` : "";
+    const icon = p.tier ? wedge(p.tier) : p.icon;
+    const badge = p.badge ? `<span class="card-badge">${esc(p.badge)}</span>` : "";
+    const perks = p.perks ? `<ul class="perks">${p.perks.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : "";
+    const desc = p.desc ? `<p class="desc">${esc(p.desc)}</p>` : "";
+    const price = p.custom
+      ? `<div class="custom-amount"><span>$</span><input type="number" min="1" max="500" step="1" value="5" id="amount-${p.id}" aria-label="Amount"></div>`
+      : `<p class="price">${money(p.price)}${p.cat === "ranks" ? " <small>one-time</small>" : ""}</p>`;
+    return `
+      <article class="card" ${style}>
+        ${badge}
+        <div class="card-icon">${icon}</div>
+        <h3>${esc(p.name)}</h3>
+        ${price}
+        ${desc}${perks}
+        <button class="btn btn-primary btn-block" data-add="${p.id}" type="button">Add to basket</button>
+      </article>`;
+  }).join("");
+}
+
+function renderBasket() {
+  const count = basket.reduce((n, l) => n + l.qty, 0);
+  const total = basket.reduce((n, l) => n + l.qty * l.price, 0);
+  $("#basketCount").textContent = count;
+  $("#basketTotal").textContent = money(total);
+  $("#checkoutBtn").disabled = count === 0;
+
+  $("#basketItems").innerHTML = basket.length === 0
+    ? `<p class="empty">Your basket is empty.<br>Go grab some cheese!</p>`
+    : basket.map((l, i) => {
+        const p = byId(l.id);
+        const stepper = (p.maxQty === 1 || p.custom) ? "" : `
+          <div class="qty">
+            <button type="button" data-dec="${i}" aria-label="Decrease">&minus;</button>
+            <span>${l.qty}</span>
+            <button type="button" data-inc="${i}" aria-label="Increase">+</button>
+          </div>`;
+        return `
+          <div class="line">
+            <span class="line-name">${esc(p.name)}</span>
+            <span class="line-price">${money(l.qty * l.price)}</span>
+            ${stepper || "<span></span>"}
+            <button class="remove" type="button" data-remove="${i}">Remove</button>
+          </div>`;
+      }).join("");
+}
+
+/* ---------- Basket actions ---------- */
+function addToBasket(id) {
+  const p = byId(id);
+  if (p.custom) {
+    const amount = Math.round(Number($(`#amount-${id}`).value) * 100) / 100;
+    if (!(amount >= 1 && amount <= 500)) return toast("Enter an amount between $1 and $500");
+    const existing = basket.find((l) => l.id === id);
+    if (existing) existing.price += amount; else basket.push({ id, qty: 1, price: amount });
+  } else {
+    const existing = basket.find((l) => l.id === id);
+    const max = p.maxQty || 99;
+    if (existing && existing.qty >= max) return toast(max === 1 ? `${p.name} is already in your basket` : `Max ${max} per order`);
+    if (existing) existing.qty++; else basket.push({ id, qty: 1, price: p.price });
+    // Only one rank at a time — buying a higher rank replaces a lower one.
+    if (p.cat === "ranks") basket = basket.filter((l) => l.id === id || byId(l.id).cat !== "ranks");
+  }
+  saveBasket(); renderBasket();
+  toast(`Added ${p.name} to basket`);
+}
+
+function changeQty(i, delta) {
+  const line = basket[i];
+  const max = byId(line.id).maxQty || 99;
+  line.qty = Math.min(max, line.qty + delta);
+  if (line.qty <= 0) basket.splice(i, 1);
+  saveBasket(); renderBasket();
+}
+
+/* ---------- Drawer / modal / toast ---------- */
+function openDrawer() {
+  $("#drawer").classList.add("open"); $("#drawer").setAttribute("aria-hidden", "false");
+  $("#overlay").hidden = false;
+}
+function closeDrawer() {
+  $("#drawer").classList.remove("open"); $("#drawer").setAttribute("aria-hidden", "true");
+  $("#overlay").hidden = true;
+}
+function showModal(title, text) {
+  $("#modalTitle").textContent = title; $("#modalText").textContent = text;
+  $("#modal").hidden = false; $("#modalClose").focus();
+}
+let toastTimer;
+function toast(msg) {
+  const t = $("#toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), 1800);
+}
+
+function checkout() {
+  const name = $("#username").value.trim();
+  const valid = /^[A-Za-z0-9_]{3,16}$/.test(name);
+  $("#usernameError").hidden = valid;
+  if (!valid) return $("#username").focus();
+  localStorage.setItem("cheesesmp-username", name);
+  if (CONFIG.checkoutUrl) {
+    window.location.href = CONFIG.checkoutUrl;
+  } else {
+    showModal("Checkout coming soon",
+      `Payments aren't set up yet, so nothing has been charged. Thanks for wanting to support CheeseSMP, ${name}!`);
+  }
+}
+
+/* ---------- Server status ---------- */
+async function loadServerStatus() {
+  if (!CONFIG.serverIp) return;
+  try {
+    const res = await fetch(`https://api.mcsrvstat.us/3/${encodeURIComponent(CONFIG.serverIp)}`);
+    const data = await res.json();
+    if (data.online) {
+      $("#statusDot").classList.add("online");
+      if (data.players) $("#playerCount").textContent = `${data.players.online} online`;
+    } else {
+      $("#statusDot").classList.add("offline");
+    }
+  } catch { /* status is optional — ignore network errors */ }
+}
+
+/* ---------- Wire up ---------- */
+document.addEventListener("click", (e) => {
+  const t = e.target.closest("button");
+  if (!t) return;
+  if (t.dataset.cat) { activeCat = t.dataset.cat; renderCategories(); renderProducts(); }
+  else if (t.dataset.add) addToBasket(t.dataset.add);
+  else if (t.dataset.inc) changeQty(Number(t.dataset.inc), 1);
+  else if (t.dataset.dec) changeQty(Number(t.dataset.dec), -1);
+  else if (t.dataset.remove) { basket.splice(Number(t.dataset.remove), 1); saveBasket(); renderBasket(); }
+});
+
+$("#basketOpen").addEventListener("click", openDrawer);
+$("#basketClose").addEventListener("click", closeDrawer);
+$("#overlay").addEventListener("click", closeDrawer);
+$("#checkoutBtn").addEventListener("click", checkout);
+$("#modalClose").addEventListener("click", () => { $("#modal").hidden = true; });
+document.addEventListener("keydown", (e) => {
+  if (e.key !== "Escape") return;
+  if (!$("#modal").hidden) $("#modal").hidden = true; else closeDrawer();
+});
+
+$("#ipButton").addEventListener("click", async () => {
+  try { await navigator.clipboard.writeText(CONFIG.serverIp); toast("Server IP copied!"); }
+  catch { toast(CONFIG.serverIp); }
+});
+
+$("#ipText").textContent = CONFIG.serverIp;
+$("#year").textContent = new Date().getFullYear();
+$("#username").value = localStorage.getItem("cheesesmp-username") || "";
+if (CONFIG.discordUrl) $("#discordLink").href = CONFIG.discordUrl;
+else $("#discordLink").closest(".side-card").hidden = true;
+
+renderCategories();
+renderProducts();
+renderBasket();
+loadServerStatus();
