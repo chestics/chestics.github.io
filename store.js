@@ -27,8 +27,11 @@ const PRODUCTS = [
     perks: ["Everything in Basic", "[Pro] chat prefix", "Coloured chat messages", "/nick command", "1 particle trail"] },
   { id: "ultra", cat: "ranks", name: "CheeseSMP Ultra", price: 19.99, tier: "#c792ff", iconType: "crown", maxQty: 1, badge: "Best value",
     perks: ["Everything in Pro", "Animated [Ultra] prefix", "Custom join message", "All particle trails", "Cosmetic pet", "Reserved slot when full"] },
-  { id: "og", cat: "ranks", name: "OG", price: 34.99, tier: "#ff7a45", iconType: "shield", maxQty: 1, badge: "Limited time", badgeStyle: "limited",
-    perks: ["Everything in Ultra", "Exclusive [OG] prefix", "OG name colour", "OG Discord role", "Name in the server credits", "Only sold for a limited time"] },
+  // featured: full-width animated card. stackable: can be bought alongside a regular rank.
+  { id: "og", cat: "ranks", name: "OG", price: 2.99, tier: "#ff7a45", iconType: "shield", maxQty: 1,
+    featured: true, stackable: true, banner: "Limited time only",
+    tagline: "A one-of-a-kind badge for early supporters. Once it's gone, it's gone for good.",
+    perks: ["Exclusive [OG] prefix", "OG name colour", "OG Discord role", "Name in the server credits", "Stacks with any other rank", "Never sold again after this offer"] },
 
   // ---- Cosmetics ----
   { id: "trail-pack", cat: "cosmetics", name: "Trail Pack", price: 2.99, icon: "\u{1F4AB}",
@@ -128,6 +131,24 @@ function renderProducts() {
     const price = p.custom
       ? `<div class="custom-amount"><span>$</span><input type="number" min="1" max="500" step="1" value="5" id="amount-${p.id}" aria-label="Amount"></div>`
       : `<p class="price">${money(p.price)}${p.cat === "ranks" ? " <small>one-time</small>" : ""}</p>`;
+    if (p.featured) return `
+      <article class="card featured" ${style}>
+        <div class="featured-banner"><span class="blink">\u23F3</span> ${esc(p.banner)} <span class="blink">\u23F3</span></div>
+        <div class="featured-body">
+          <div class="featured-main">
+            <div class="card-icon featured-icon">${icon}</div>
+            <div>
+              <h3>${esc(p.name)} <span class="featured-tag">Rank</span></h3>
+              <p class="desc">${esc(p.tagline)}</p>
+            </div>
+          </div>
+          ${perks}
+          <div class="featured-buy">
+            <p class="price">${money(p.price)} <small>one-time</small></p>
+            <button class="btn btn-primary btn-block" data-add="${p.id}" type="button">Grab it now</button>
+          </div>
+        </div>
+      </article>`;
     return `
       <article class="card" ${style}>
         ${badge}
@@ -181,7 +202,7 @@ function addToBasket(id) {
     if (existing && existing.qty >= max) return toast(max === 1 ? `${p.name} is already in your basket` : `Max ${max} per order`);
     if (existing) existing.qty++; else basket.push({ id, qty: 1, price: p.price });
     // Only one rank at a time — buying a higher rank replaces a lower one.
-    if (p.cat === "ranks") basket = basket.filter((l) => l.id === id || byId(l.id).cat !== "ranks");
+    if (p.cat === "ranks" && !p.stackable) basket = basket.filter((l) => l.id === id || byId(l.id).cat !== "ranks" || byId(l.id).stackable);
   }
   saveBasket(); renderBasket();
   toast(`Added ${p.name} to basket`);
