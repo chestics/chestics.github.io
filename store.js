@@ -41,12 +41,14 @@ const PRODUCTS = [
     desc: "5 decorative hats, including the legendary Cheese Wheel Crown." },
 
   // ---- Crate keys ----
-  { id: "key-1", cat: "keys", name: "1 Crate Key", price: 1.49, icon: "\u{1F5DD}️", maxQty: 20,
+  { id: "key-1", cat: "keys", name: "1 Crate Key", price: 5.00, icon: "\u{1F5DD}\uFE0F", maxQty: 20,
     desc: "One cosmetic crate key." },
-  { id: "key-5", cat: "keys", name: "5 Crate Keys", price: 5.99, icon: "\u{1F5DD}️", maxQty: 20, badge: "Save 20%",
+  { id: "key-3", cat: "keys", name: "3 Crate Keys", price: 13.50, icon: "\u{1F5DD}\uFE0F", maxQty: 20, badge: "Save 10%",
+    desc: "Three cosmetic crate keys. Normally $15.00." },
+  { id: "key-5", cat: "keys", name: "5 Crate Keys", price: 25.00, icon: "\u{1F5DD}\uFE0F", maxQty: 20,
     desc: "Five cosmetic crate keys." },
-  { id: "key-12", cat: "keys", name: "12 Crate Keys", price: 12.99, icon: "\u{1F5DD}️", maxQty: 20,
-    desc: "Twelve cosmetic crate keys plus a bonus exclusive hat." },
+  { id: "key-10", cat: "keys", name: "10 Crate Keys", price: 40.00, icon: "\u{1F5DD}\uFE0F", maxQty: 20, badge: "Save 20%",
+    desc: "Ten cosmetic crate keys. Normally $50.00." },
 
   // ---- Support ----
   { id: "donate", cat: "support", name: "Support the Server", price: null, icon: "\u{1F49B}", custom: true,
@@ -75,7 +77,9 @@ let activeCat = CATEGORIES[0].id;
 function loadBasket() {
   try {
     const raw = JSON.parse(localStorage.getItem(BASKET_KEY)) || [];
-    return raw.filter((l) => byId(l.id) && l.qty > 0 && l.price > 0);
+    return raw
+      .filter((l) => byId(l.id) && l.qty > 0 && l.price > 0)
+      .map((l) => (byId(l.id).custom ? l : { ...l, price: byId(l.id).price }));
   } catch { return []; }
 }
 function saveBasket() { localStorage.setItem(BASKET_KEY, JSON.stringify(basket)); }
