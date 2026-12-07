@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chestics</title>
+  <meta name="description" content="Personal site of Chestics.">
+  <style>
+    :root {
+      --bg: #faf9f7; --fg: #1c1b1a; --muted: #6b6862; --accent: #2f6f5e; --line: #e4e1dc;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root { --bg: #161615; --fg: #ecebe8; --muted: #9a978f; --accent: #7cc4ad; --line: #2c2b29; }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; background: var(--bg); color: var(--fg);
+      font: 17px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+    main { max-width: 640px; margin: 0 auto; padding: 15vh 24px 64px; }
+    h1 { font-size: 2.4rem; line-height: 1.1; margin: 0 0 8px; letter-spacing: -0.02em; }
+    .tagline { color: var(--muted); margin: 0 0 40px; font-size: 1.1rem; }
+    h2 { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin: 40px 0 12px; }
+    ul { list-style: none; padding: 0; margin: 0; }
+    li { padding: 12px 0; border-top: 1px solid var(--line); }
+    li:last-child { border-bottom: 1px solid var(--line); }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    footer { margin-top: 64px; color: var(--muted); font-size: 0.85rem; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Hi, I'm Chestics.</h1>
+    <p class="tagline">Welcome to my corner of the internet.</p>
+
+    <h2>About</h2>
+    <p>This is my personal site. I'm just getting started, so check back soon for more.</p>
+
+    <h2>Projects</h2>
+    <ul>
+      <li>Coming soon.</li>
+    </ul>
+
+    <h2>Elsewhere</h2>
+    <ul>
+      <li><a href="https://github.com/chestics">GitHub</a></li>
+    </ul>
+
+    <footer>Hosted free on GitHub Pages.</footer>
+  </main>
+</body>
+</html>
