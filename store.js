@@ -21,11 +21,11 @@ const CATEGORIES = [
 // tier = card accent colour. maxQty 1 = can only buy once per basket.
 const PRODUCTS = [
   // ---- Ranks ----  (iconType: circle | roundStar | pointyStar | shield)
-  { id: "basic", cat: "ranks", name: "CheeseSMP Basic", price: 4.99, tier: "#f6c232", iconType: "circle", iconColor: "#f6c232", maxQty: 1,
+  { id: "basic", cat: "ranks", name: "CheeseSMP Basic", price: 4.99, tier: "#b4b4b4", iconType: "circle", iconColor: "#f6c232", maxQty: 1,
     perks: ["[Basic] chat prefix", "Yellow name colour", "/hat command", "Basic Discord role"] },
   { id: "pro", cat: "ranks", name: "CheeseSMP Pro", price: 9.99, tier: "#4fc3f7", iconType: "roundStar", iconColor: "#f6c232", maxQty: 1, badge: "Popular",
     perks: ["Everything in Basic", "[Pro] chat prefix", "Coloured chat messages", "/nick command", "1 particle trail"] },
-  { id: "ultra", cat: "ranks", name: "CheeseSMP Ultra", price: 19.99, tier: "#c792ff", iconType: "pointyStar", iconColor: "#f6c232", maxQty: 1, badge: "Best value",
+  { id: "ultra", cat: "ranks", name: "CheeseSMP Ultra", price: 19.99, tier: "#c792ff", iconType: "pointyStar", nameStyle: "rainbow", iconColor: "#f6c232", maxQty: 1, badge: "Best value",
     perks: ["Everything in Pro", "Animated [Ultra] prefix", "Custom join message", "All particle trails", "Cosmetic pet", "Reserved slot when full"] },
   // featured: full-width animated card. stackable: can be bought alongside a regular rank.
   { id: "og", cat: "ranks", name: "OG", price: 2.99, tier: "#ff7a45", iconType: "shield", maxQty: 1,
@@ -157,7 +157,7 @@ function renderProducts() {
       <article class="card" ${style}>
         ${badge}
         <div class="card-icon">${icon}</div>
-        <h3>${esc(p.name)}</h3>
+        <h3 class="${p.nameStyle || ""}">${esc(p.name)}</h3>
         ${price}
         ${desc}${perks}
         <button class="btn btn-primary btn-block" data-add="${p.id}" type="button">Add to basket</button>

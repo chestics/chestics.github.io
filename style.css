@@ -192,6 +192,15 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .card-icon { width: 64px; height: 64px; margin-bottom: 14px; display: grid; place-items: center; font-size: 40px; }
 .card-icon svg { width: 64px; height: 64px; }
 .card h3 { font-family: var(--pixel); font-size: 18px; margin: 0 0 2px; color: var(--tier, var(--fg)); }
+.card h3.rainbow {
+  background: linear-gradient(90deg, #ff4d4d, #ffa64d, #ffe14d, #5ccb6a, #4fc3f7, #8a7dff, #e36bff, #ff4d4d);
+  background-size: 200% 100%;
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent; color: transparent;
+  animation: rainbow 3s linear infinite;
+}
+@keyframes rainbow { to { background-position: 200% 0; } }
+@media (prefers-reduced-motion: reduce) { .card h3.rainbow { animation: none; } }
 .card .price { font-size: 22px; font-weight: 700; margin: 0 0 12px; }
 .card .price small { font-size: 13px; color: var(--muted); font-weight: 500; }
 .card .desc { color: var(--muted); margin: 0 0 12px; font-size: 14px; }
