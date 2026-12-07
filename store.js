@@ -20,15 +20,15 @@ const CATEGORIES = [
 
 // tier = card accent colour. maxQty 1 = can only buy once per basket.
 const PRODUCTS = [
-  // ---- Ranks ----
-  { id: "cheddar", cat: "ranks", name: "Cheddar", price: 4.99, tier: "#f2a93b", maxQty: 1,
-    perks: ["[Cheddar] chat prefix", "Orange name colour", "/hat command", "Cheddar Discord role"] },
-  { id: "gouda", cat: "ranks", name: "Gouda", price: 9.99, tier: "#f6c232", maxQty: 1,
-    perks: ["Everything in Cheddar", "[Gouda] chat prefix", "Coloured chat messages", "/nick command", "1 particle trail"] },
-  { id: "brie", cat: "ranks", name: "Brie", price: 19.99, tier: "#efe6c8", maxQty: 1, badge: "Popular",
-    perks: ["Everything in Gouda", "[Brie] chat prefix", "Custom join message", "All particle trails", "Reserved slot when full"] },
-  { id: "parmesan", cat: "ranks", name: "Parmesan", price: 34.99, tier: "#c792ff", maxQty: 1, badge: "Best value",
-    perks: ["Everything in Brie", "Animated [Parmesan] prefix", "Cosmetic pet", "Monthly cosmetic crate key", "Name in the server credits"] },
+  // ---- Ranks ----  (iconType: wedge | wheel | crown | shield)
+  { id: "basic", cat: "ranks", name: "CheeseSMP Basic", price: 4.99, tier: "#f6c232", iconType: "wedge", maxQty: 1,
+    perks: ["[Basic] chat prefix", "Yellow name colour", "/hat command", "Basic Discord role"] },
+  { id: "pro", cat: "ranks", name: "CheeseSMP Pro", price: 9.99, tier: "#4fc3f7", iconType: "wheel", maxQty: 1, badge: "Popular",
+    perks: ["Everything in Basic", "[Pro] chat prefix", "Coloured chat messages", "/nick command", "1 particle trail"] },
+  { id: "ultra", cat: "ranks", name: "CheeseSMP Ultra", price: 19.99, tier: "#c792ff", iconType: "crown", maxQty: 1, badge: "Best value",
+    perks: ["Everything in Pro", "Animated [Ultra] prefix", "Custom join message", "All particle trails", "Cosmetic pet", "Reserved slot when full"] },
+  { id: "og", cat: "ranks", name: "OG", price: 34.99, tier: "#ff7a45", iconType: "shield", maxQty: 1, badge: "Limited time", badgeStyle: "limited",
+    perks: ["Everything in Ultra", "Exclusive [OG] prefix", "OG name colour", "OG Discord role", "Name in the server credits", "Only sold for a limited time"] },
 
   // ---- Cosmetics ----
   { id: "trail-pack", cat: "cosmetics", name: "Trail Pack", price: 2.99, icon: "\u{1F4AB}",
@@ -84,13 +84,26 @@ function loadBasket() {
 }
 function saveBasket() { localStorage.setItem(BASKET_KEY, JSON.stringify(basket)); }
 
-function wedge(color) {
-  return `<svg viewBox="0 0 32 32" aria-hidden="true">
-    <path d="M2 24 L30 24 L30 12 L8 6 Z" fill="${color}"/>
-    <path d="M2 24 L30 24 L30 27 L2 27 Z" fill="${color}" opacity=".65"/>
-    <circle cx="12" cy="17" r="2.5" fill="#000" opacity=".18"/>
-    <circle cx="22" cy="19" r="2" fill="#000" opacity=".18"/>
-    <circle cx="24" cy="14" r="1.4" fill="#000" opacity=".18"/></svg>`;
+function rankIcon(type, c) {
+  const hole = `fill="#000" opacity=".18"`;
+  const shapes = {
+    wedge: `<path d="M2 24 L30 24 L30 12 L8 6 Z" fill="${c}"/>
+      <path d="M2 24 L30 24 L30 27 L2 27 Z" fill="${c}" opacity=".65"/>
+      <circle cx="12" cy="17" r="2.5" ${hole}/><circle cx="22" cy="19" r="2" ${hole}/><circle cx="24" cy="14" r="1.4" ${hole}/>`,
+    wheel: `<circle cx="16" cy="16" r="13" fill="${c}"/>
+      <circle cx="16" cy="16" r="11.5" fill="none" stroke="#000" stroke-opacity=".18" stroke-width="3"/>
+      <path d="M16 16 L29 16 A13 13 0 0 0 25.2 6.8 Z" fill="var(--card)"/>
+      <circle cx="10" cy="12" r="2.2" ${hole}/><circle cx="12" cy="21" r="1.6" ${hole}/><circle cx="20" cy="22" r="2" ${hole}/>`,
+    crown: `<path d="M9 11 L9 3 L13 7 L16 2 L19 7 L23 3 L23 11 Z" fill="#ffd54a"/>
+      <rect x="9" y="11" width="14" height="2" fill="#d99a12"/>
+      <path d="M2 28 L30 28 L30 19 L8 14 Z" fill="${c}"/>
+      <path d="M2 28 L30 28 L30 30 L2 30 Z" fill="${c}" opacity=".65"/>
+      <circle cx="13" cy="22" r="2" ${hole}/><circle cx="23" cy="23" r="1.6" ${hole}/>`,
+    shield: `<path d="M16 2 L28 6.5 V15 C28 22.5 22.5 27.5 16 30 C9.5 27.5 4 22.5 4 15 V6.5 Z" fill="${c}"/>
+      <path d="M16 4.5 L25.5 8 V15 C25.5 21 21 25.2 16 27.3 Z" fill="#fff" opacity=".12"/>
+      <text x="16" y="20" text-anchor="middle" font-family="Silkscreen, monospace" font-size="10" font-weight="700" fill="#2a1200">OG</text>`,
+  };
+  return `<svg viewBox="0 0 32 32" aria-hidden="true">${shapes[type] || shapes.wedge}</svg>`;
 }
 
 /* ---------- Rendering ---------- */
@@ -108,8 +121,8 @@ function renderProducts() {
 
   $("#productGrid").innerHTML = PRODUCTS.filter((p) => p.cat === activeCat).map((p) => {
     const style = p.tier ? `style="--tier:${p.tier}"` : "";
-    const icon = p.tier ? wedge(p.tier) : p.icon;
-    const badge = p.badge ? `<span class="card-badge">${esc(p.badge)}</span>` : "";
+    const icon = p.tier ? rankIcon(p.iconType, p.tier) : p.icon;
+    const badge = p.badge ? `<span class="card-badge ${p.badgeStyle || ""}">${esc(p.badge)}</span>` : "";
     const perks = p.perks ? `<ul class="perks">${p.perks.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : "";
     const desc = p.desc ? `<p class="desc">${esc(p.desc)}</p>` : "";
     const price = p.custom
