@@ -4,11 +4,23 @@
 
 const CONFIG = {
   serverIp: "cheesesmp.net",        // shown in the header; also used for the live player count
-  discordUrl: "",                   // e.g. "https://discord.gg/yourcode"
+  discordUrl: "https://discord.gg/6Dsn5vmmPA",
   currency: "USD",
-  // Where the Checkout button sends people once payments are set up
-  // (e.g. your Tebex store URL). Leave empty to show a "coming soon" notice.
-  checkoutUrl: "",
+  // Your Tebex store's PUBLIC token (Tebex panel → Integrations → API Keys).
+  // Never put the private key or secret key here — this file is public.
+  // Leave empty to show a "coming soon" notice at checkout.
+  tebexToken: "15igy-32202cc97a28eae61a5f0660f0e9b812a9032fab",
+};
+
+// Link each product below to its Tebex package: paste the package ID (the
+// number in the package's URL in the Tebex panel). Products left empty can't
+// be checked out. "donate" must be a $1.00 package: the amount the player
+// picks is bought as that many $1 packages.
+const TEBEX_PACKAGES = {
+  "basic": "7863496", "pro": "7863498", "ultra": "7863499", "og": "7863501",
+  "trail-pack": "7863503", "pet-mouse": "7863505", "chat-tag": "7863507", "hat-pack": "7863508",
+  "key-1": "7863512", "key-3": "7863513", "key-5": "7863514", "key-10": "7863516",
+  "donate": "7863517", "hosting-day": "7863518", "hosting-month": "7863520", "hosting-year": "7863521",
 };
 
 const CATEGORIES = [
@@ -34,13 +46,13 @@ const PRODUCTS = [
     perks: ["Exclusive [OG] prefix", "OG name colour", "OG Discord role", "Name in the server credits", "Stacks with any other rank", "Never sold again after this offer"] },
 
   // ---- Cosmetics ----
-  { id: "trail-pack", cat: "cosmetics", name: "Trail Pack", price: 2.99, icon: "\u{1F4AB}",
+  { id: "trail-pack", cat: "cosmetics", name: "Trail Pack", price: 2.99, maxQty: 1, icon: "\u{1F4AB}",
     desc: "Unlock 6 particle trails: flames, hearts, notes, sparkles, smoke and cheese crumbs." },
-  { id: "pet-mouse", cat: "cosmetics", name: "Pet Mouse", price: 3.99, icon: "\u{1F42D}",
+  { id: "pet-mouse", cat: "cosmetics", name: "Pet Mouse", price: 3.99, maxQty: 1, icon: "\u{1F42D}",
     desc: "A tiny cosmetic mouse that follows you around. Very cute, very hungry." },
-  { id: "chat-tag", cat: "cosmetics", name: "Custom Chat Tag", price: 4.49, icon: "\u{1F3F7}️",
+  { id: "chat-tag", cat: "cosmetics", name: "Custom Chat Tag", price: 4.49, maxQty: 1, icon: "\u{1F3F7}️",
     desc: "Your own tag next to your name, up to 10 characters. Staff approve it first." },
-  { id: "hat-pack", cat: "cosmetics", name: "Hat Pack", price: 2.49, icon: "\u{1F3A9}",
+  { id: "hat-pack", cat: "cosmetics", name: "Hat Pack", price: 2.49, maxQty: 1, icon: "\u{1F3A9}",
     desc: "5 decorative hats, including the legendary Cheese Wheel Crown." },
 
   // ---- Crate keys ----
@@ -196,17 +208,14 @@ function renderBasket() {
 function addToBasket(id) {
   const p = byId(id);
   if (p.custom) {
-    const amount = Math.round(Number($(`#amount-${id}`).value) * 100) / 100;
+    const amount = Math.round(Number($(`#amount-${id}`).value)); // whole dollars (sold as $1 Tebex packages)
     if (!(amount >= 1 && amount <= 500)) return toast("Enter an amount between $1 and $500");
-    const existing = basket.find((l) => l.id === id);
-    if (existing) existing.price += amount; else basket.push({ id, qty: 1, price: amount });
+    basket.push({ id, qty: 1, price: amount }); // each donation is its own basket line
   } else {
     const existing = basket.find((l) => l.id === id);
     const max = p.maxQty || 99;
     if (existing && existing.qty >= max) return toast(max === 1 ? `${p.name} is already in your basket` : `Max ${max} per order`);
     if (existing) existing.qty++; else basket.push({ id, qty: 1, price: p.price });
-    // Only one rank at a time — buying a higher rank replaces a lower one.
-    if (p.cat === "ranks" && !p.stackable) basket = basket.filter((l) => l.id === id || byId(l.id).cat !== "ranks" || byId(l.id).stackable);
   }
   saveBasket(); renderBasket();
   toast(`Added ${p.name} to basket`);
@@ -239,18 +248,109 @@ function toast(msg) {
   clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), 1800);
 }
 
-function checkout() {
+/* ---------- Tebex (payments) ---------- */
+const TEBEX_API = "https://headless.tebex.io/api";
+
+async function tebex(path, body) {
+  const res = await fetch(TEBEX_API + path, body === undefined ? {} : {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.detail || data.title || data.message || `Tebex error ${res.status}`);
+  return data.data;
+}
+
+// Show the live prices from Tebex so the page can never disagree with checkout.
+async function syncTebexPrices() {
+  if (!CONFIG.tebexToken) return;
+  try {
+    const cats = await tebex(`/accounts/${encodeURIComponent(CONFIG.tebexToken)}/categories?includePackages=1`);
+    const prices = {};
+    for (const c of cats || []) for (const pkg of c.packages || []) {
+      prices[String(pkg.id)] = pkg.base_price;
+      if (pkg.ident) prices[pkg.ident] = pkg.base_price;
+    }
+    for (const p of PRODUCTS) {
+      const pkgId = TEBEX_PACKAGES[p.id];
+      if (!p.custom && pkgId && typeof prices[pkgId] === "number") p.price = prices[pkgId];
+    }
+    basket = basket.map((l) => (byId(l.id).custom ? l : { ...l, price: byId(l.id).price }));
+    saveBasket(); renderProducts(); renderBasket();
+  } catch { /* keep the prices written in this file */ }
+}
+
+function setCheckoutBusy(busy) {
+  const btn = $("#checkoutBtn");
+  btn.disabled = busy || basket.length === 0;
+  btn.textContent = busy ? "Opening checkout…" : "Checkout";
+}
+
+async function checkout() {
   const name = $("#username").value.trim();
   const valid = /^[A-Za-z0-9_]{3,16}$/.test(name);
   $("#usernameError").hidden = valid;
   if (!valid) return $("#username").focus();
   localStorage.setItem("cheesesmp-username", name);
-  if (CONFIG.checkoutUrl) {
-    window.location.href = CONFIG.checkoutUrl;
-  } else {
-    showModal("Checkout coming soon",
+
+  if (!CONFIG.tebexToken) {
+    return showModal("Checkout coming soon",
       `Payments aren't set up yet, so nothing has been charged. Thanks for wanting to support CheeseSMP, ${name}!`);
   }
+  const missing = basket.filter((l) => !TEBEX_PACKAGES[l.id]).map((l) => byId(l.id).name);
+  if (missing.length) {
+    return showModal("Not available yet", `These can't be bought yet: ${missing.join(", ")}. Remove them to continue.`);
+  }
+
+  setCheckoutBusy(true);
+  try {
+    const here = location.origin + location.pathname;
+    const created = await tebex(`/accounts/${encodeURIComponent(CONFIG.tebexToken)}/baskets`, {
+      username: name,
+      complete_url: here + "?purchase=complete",
+      cancel_url: here,
+      complete_auto_redirect: true,
+    });
+    let result = created;
+    // Combine lines for the same Tebex package (e.g. several donations) into one quantity.
+    const quantities = new Map();
+    for (const l of basket) {
+      const pkgId = TEBEX_PACKAGES[l.id];
+      const qty = byId(l.id).custom ? Math.round(l.price) : l.qty;
+      quantities.set(pkgId, (quantities.get(pkgId) || 0) + qty);
+    }
+    for (const [pkgId, quantity] of quantities) {
+      result = await tebex(`/baskets/${encodeURIComponent(created.ident)}/packages`, { package_id: pkgId, quantity });
+    }
+    const checkoutUrl = result && result.links && result.links.checkout;
+    if (window.Tebex && Tebex.checkout) {
+      Tebex.checkout.init({
+        ident: created.ident,
+        theme: "dark",
+        colors: [{ name: "primary", color: "#f6c232" }],
+        closeOnPaymentComplete: true,
+      });
+      if (typeof Tebex.checkout.on === "function") {
+        Tebex.checkout.on("payment:complete", purchaseComplete);
+      }
+      Tebex.checkout.launch();
+    } else if (checkoutUrl) {
+      window.location.href = checkoutUrl;
+    } else {
+      throw new Error("Tebex didn't return a checkout link.");
+    }
+  } catch (err) {
+    showModal("Checkout problem", `${err.message} Nothing has been charged. Please try again, or ask for help on Discord.`);
+  } finally {
+    setCheckoutBusy(false);
+  }
+}
+
+function purchaseComplete() {
+  basket = [];
+  saveBasket(); renderBasket(); closeDrawer();
+  showModal("Thank you!", "Your purchase is complete. Items arrive in-game within a few minutes; you may need to rejoin.");
 }
 
 /* ---------- Server status ---------- */
@@ -304,3 +404,10 @@ renderCategories();
 renderProducts();
 renderBasket();
 loadServerStatus();
+syncTebexPrices();
+
+// Tebex sends players back here with ?purchase=complete after paying.
+if (new URLSearchParams(location.search).get("purchase") === "complete") {
+  history.replaceState(null, "", location.pathname);
+  purchaseComplete();
+}

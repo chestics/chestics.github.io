@@ -275,7 +275,8 @@ input:focus { outline: 2px solid var(--cheese); outline-offset: 0; border-color:
   .store { grid-template-columns: 1fr; }
   .cats { position: static; flex-direction: row; overflow-x: auto; padding-bottom: 4px; }
   .cat { width: auto; white-space: nowrap; }
-  .side-card { display: none; }
+  .sidebar { display: contents; }
+  .side-card { order: 1; margin-top: 0; }
   .faq-grid { grid-template-columns: 1fr; }
 }
 @media (max-width: 560px) {
